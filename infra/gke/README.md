@@ -64,6 +64,23 @@ GitHub s'authentifie auprès de Google Cloud avec Workload Identity Federation. 
 
 Ajoutez la clé de scan GitGuardian dans les paramètres GitHub du dépôt, sous **Settings → Secrets and variables → Actions**, avec le nom `GITGUARDIAN_API_KEY`. Le pipeline échoue volontairement si cette clé manque ou si le scanner détecte un secret.
 
+### Commandes Git Bash
+
+Les fonctions du fichier `infra/gke/git-bash-aliases.sh` sont chargées automatiquement par le `.bashrc` de l'utilisateur Windows configuré pour ce projet. Ouvrez une nouvelle fenêtre Git Bash ou lancez `source ~/.bashrc` pour les activer.
+
+Ces commandes ciblent toujours le contexte GKE ENI. `pods` affiche uniquement les pods backend/frontend en état `Running`. `surveille` affiche `backend 2/2` et `frontend 2/2` (réplicas prêts/souhaités), sans horodatage ni lignes répétées quand les compteurs ne changent pas. `tuepod [backend]` supprime une seule réplique backend après confirmation, uniquement si au moins deux réplicas sont prêts. Kubernetes en recrée une.
+
+```bash
+k8saide                 # afficher l'aide
+cluster                 # informations du cluster GKE ENI
+zone                    # nœuds et zones du cluster ENI
+espaces                 # namespaces du cluster ENI
+pods                    # pods applicatifs du namespace eni
+topologie               # zones et emplacement des pods ENI
+surveille               # voir les réplicas prêts/souhaités du backend et frontend
+tuepod backend          # supprimer une réplique backend après confirmation
+```
+
 ### Surveillance Wazuh
 
 `infra/wazuh/agent-daemonset.yaml` déploie un agent par nœud. Créez d'abord un Secret contenant l'adresse du manager Wazuh, l'adresse du serveur d'enrôlement et le mot de passe d'enrôlement :

@@ -1,0 +1,220 @@
+FILE=Worthy.pptx SLIDES=13 SIZE=13.33x7.50 in
+
+--- SLIDE 1 ---
+UNIVERSITÉ DE FIANARANTSOA · ÉCOLE NATIONALE D’INFORMATIQUE / Mémoire de fin d’études pour l’obtention du diplôme de Master en Informatique / Parcours : Administration des Systèmes, Réseaux et Sécurités (ASRS)
+Conception, réalisation et déploiement d’une plateforme e‑learning
+Kubernetes sur Google Cloud (GKE) · visioconférence SFU · assistant pédagogique IA
+Docker
+Kubernetes GKE
+Jitsi SFU
+CI/CD pipeline
+Google Cloud
+Par respect pour ce moment, merci de bien vouloir éteindre vos téléphones
+Présenté par / Monsieur NANTENAINA Alex Faré
+Rapporteurs / Monsieur GILANTE Gesazafy, Assistant d’Enseignement Supérieur et de Recherche / Monsieur MARA Donal, Directeur Général de TCiD Madagascar, encadreur professionnel
+Année universitaire / 2025 – 2026
+
+--- SLIDE 2 ---
+PLAN
+Plan de la présentation
+01
+Présentation de l’ENI et de TCiD Center
+02
+Contexte, problématique et solution
+03
+Réalisation : conception, CI/CD
+04
+Démonstration
+05
+Conclusion
+2
+
+--- SLIDE 3 ---
+01 · PRÉSENTATION
+L’École Nationale d’Informatique (ENI)
+Créée en 1983 / Décret n° 83-185 du 24 mai 1983 / Université de Fianarantsoa / Tanambao, Fianarantsoa
+40+
+ans d’expérience pédagogique
+3
+mentions · 7 parcours
+400+
+entreprises partenaires
+Informatique
+ILSI · ASRS (ex-ASR) · ISII
+Intelligence Artificielle
+GID · OCC
+Expertise Digitale
+MDi · ASI
+Mission : former des informaticiens compétents et opérationnels, proches des besoins des entreprises.
+3
+
+--- SLIDE 4 ---
+01 · PRÉSENTATION
+TCiD Center Madagascar, l’entreprise d’accueil
+Trainings Center for Innovation and Development / Créé le 30 mars 2026 / Ampitankely, Fianarantsoa / Directeur : M. MARA Donal
+Langues
+7 langues · niveaux A1 à C2
+Informatique
+Bureautique · maintenance
+Formations pro
+Leadership · gestion de projet
+Guide touristique
+National · écotourisme
+Coaching
+BEPC · BAC · concours ENI
+Étranger
+Allemagne · DELF · TEFL
+Le besoin / Mieux organiser les formations à distance et suivre la progression des apprenants.
+4
+
+--- SLIDE 5 ---
+02 · CONTEXTE
+Contexte et problématique
+Trois outils séparés
+Suivi des apprenants difficile
+Des activités et des résultats dispersés, difficiles à rapprocher pour suivre la progression.
+Accès aux cours et données
+Inscriptions et paiements dissociés de l’accès aux cours. Données hébergées chez plusieurs fournisseurs.
+PROBLÉMATIQUE
+Comment concevoir, réaliser et déployer une plateforme e-learning adaptée aux besoins du TCiD Center, tout en automatisant les déploiements, en sécurisant les services et en préservant leur disponibilité face aux variations de charge ?
+5
+Aperçus illustratifs
+WhatsApp · Échanges
+Zoom · Cours en direct
+Google Forms · Quiz
+
+--- SLIDE 6 ---
+02 · SOLUTION
+TCiD Center : une plateforme réellement en production
+https://tcid-madagascar.com
+9
+services conteneurisés sur Kubernetes
+1
+flux montant par participant (SFU)
+92
+tests automatisés à chaque push
+0
+secret dans le code source
+Cours vidéo + documents
+Paiement mobile money
+Classe virtuelle
+Assistant IA
+Connexion Google
+6
+
+--- SLIDE 7 ---
+03 · CONCEPTION
+Diagramme de cas d’utilisation
+7
+Trois acteurs, quatorze cas
+Apprenant
+7 cas
+Consulter, s’inscrire, payer, suivre les cours, passer un quiz, rejoindre la classe, interroger l’IA
+Formateur
+4 cas
+Gérer ses formations et ses quiz, animer la classe virtuelle
+Administrateur
+3 cas
+Valider les paiements, approuver les comptes, superviser
+
+--- SLIDE 8 ---
+03 · CONCEPTION
+Diagramme de déploiement
+8
+PostgreSQL : un primaire et une réplique synchrone, une par zone (CloudNativePG) · bascule automatique en 20 secondes environ
+
+--- SLIDE 9 ---
+03 · CONCEPTION
+Architecture cible sur Google Cloud (GKE)
+Utilisateurs
+Navigateur 4G / Wi-Fi
+Cloudflare
+DNS · proxy · anti-DDoS
+LB HTTPS
+Google · IP fixe · TLS 1.2+
+GKE Autopilot · africa-south1 · 3 zones
+Frontend
+Nginx · React
+Backend
+Django · ASGI · WebSocket
+PostgreSQL
+CloudNativePG · 2 zones
+HPA 2 → 6 pods
+HPA 2 → 10 pods
++ Redis (WebSocket)
+Jitsi Web
+Interface /meet
+Prosody · Jicofo
+XMPP · signalisation
+JVB (SFU)
+Pont vidéo · UDP 10000
+namespace tcid-meet
+coturn
+Relais TURN 3478
+Vidéo WebRTC : UDP 10000 en direct (LB dédié), repli TURN
+Artifact Registry
+Secret Manager
+Cloud Storage
+Cloud Monitoring
+GitHub Actions (OIDC)
+OpenAI · Google OAuth
+9
+
+--- SLIDE 10 ---
+03 · RÉALISATION
+Pipeline CI/CD : du commit à la production
+1
+git push
+Branche main / Lance le pipeline
+2
+Tests
+92 tests Django / 6 tests React
+3
+Scans
+Secrets : bloquant / Manifests vérifiés
+4
+Build + Trivy
+Images Docker / Faille critique = arrêt
+5
+Publication
+Artifact Registry / OIDC, sans clé
+6
+Déploiement
+Sauvegarde base / Migrations · GKE
+7
+Vérification
+Tests de fumée / Rollback auto
+Succès
+Le site est à jour, sans aucune action manuelle
+Échec
+Retour automatique à la version précédente (rollback)
+Chaque matin : le cluster est comparé au dépôt Git (contrôle de dérive, logique GitOps)
+10
+
+--- SLIDE 11 ---
+04 · DÉMONSTRATION
+Démonstration
+https://tcid-madagascar.com
+tcid-madagascar.com
+11
+
+--- SLIDE 12 ---
+05 · CONCLUSION
+Conclusion
+Bilan
+Plateforme en production sur GKE : tcid-madagascar.com
+Visio SFU fiable en 4G : 1 seul flux montant
+Pipeline CI/CD automatisé, avec rollback
+Sécurité en couches, HPA/VPA, base répliquée sur 2 zones
+Perspectives
+Extension à trois zones (quotas Google Cloud)
+Plusieurs ponts vidéo JVB pour les grandes classes
+Infrastructure as Code (Terraform) et GitOps (Argo CD)
+Pare-feu applicatif Cloud Armor et alertes automatiques
+12
+
+--- SLIDE 13 ---
+Merci de votre attention
+Je suis à votre disposition pour vos questions
+tcid-madagascar.com
+Monsieur NANTENAINA Alex Faré · Master 2 ASRS · ENI Fianarantsoa

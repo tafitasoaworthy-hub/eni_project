@@ -1,0 +1,298 @@
+
+===== accounts/models.py =====
+
+6: class User(AbstractUser):
+43:     def __str__(self):
+48: class AuditLog(models.Model):
+51:     ACTIONS = [
+79:     def __str__(self):
+
+===== core/models.py =====
+
+7: class TimeStamped(models.Model):
+16: class AnneeUniversitaire(TimeStamped):
+28:     def save(self, *args, **kwargs):
+37:     def __str__(self):
+41: class Niveau(TimeStamped):
+52:     def __str__(self):
+56: class Departement(TimeStamped):
+73:     def __str__(self):
+77: class Filiere(TimeStamped):
+95:     def __str__(self):
+99: class Teacher(TimeStamped):
+101:     GRADES = [
+139:     def __str__(self):
+143: class Student(TimeStamped):
+145:     GENRES = [("M", "Masculin"), ("F", "Féminin")]
+146:     STATUTS = [
+190:     def save(self, *args, **kwargs):
+200:     def __str__(self):
+204: class Matiere(TimeStamped):
+206:     SEMESTRES = [("S1", "Semestre 1"), ("S2", "Semestre 2")]
+234:     def __str__(self):
+
+===== enrollments/models.py =====
+
+6: class Enrollment(models.Model):
+56:     def save(self, *args, **kwargs):
+65:     def __str__(self):
+
+===== schedules/models.py =====
+
+5: class Seance(models.Model):
+8:     JOURS = [
+12:     TYPES = [("CM", "Cours magistral"), ("TD", "Travaux dirigés"), ("TP", "Travaux pratiques")]
+72:     def __str__(self):
+
+===== documents/models.py =====
+
+6: class DocumentType(models.TextChoices):
+7:     ATTESTATION = "ATTESTATION", "Attestation d'inscription"
+8:     CERTIFICAT = "CERTIFICAT", "Certificat de scolarité"
+9:     FICHE = "FICHE", "Fiche d'inscription"
+10:     CONVOCATION = "CONVOCATION", "Convocation"
+11:     ANNONCE = "ANNONCE", "Annonce"
+12:     COURRIER = "COURRIER", "Courrier administratif"
+13:     AUTRE = "AUTRE", "Autre"
+16: class DocumentTemplate(models.Model):
+36:     def __str__(self):
+40: class DocumentRequest(models.Model):
+80:     def __str__(self):
+84: class GeneratedDocument(models.Model):
+117:     def __str__(self):
+
+===== aiassistant/models.py =====
+
+5: class ChatSession(models.Model):
+17:     def __str__(self):
+21: class ChatMessage(models.Model):
+22:     ROLES = [("user", "Utilisateur"), ("assistant", "Assistant"), ("system", "Système")]
+34:     def __str__(self):
+
+===== dashboard/models.py =====
+
+
+===== api/serializers.py =====
+
+17: class UserSerializer(serializers.ModelSerializer):
+30: class UserWriteSerializer(serializers.ModelSerializer):
+56: class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
+71: class NiveauSerializer(serializers.ModelSerializer):
+79: class AnneeSerializer(serializers.ModelSerializer):
+87: class DepartementSerializer(serializers.ModelSerializer):
+98: class FiliereSerializer(serializers.ModelSerializer):
+108: class TeacherSerializer(serializers.ModelSerializer):
+120: class StudentSerializer(serializers.ModelSerializer):
+135: class MatiereSerializer(serializers.ModelSerializer):
+148: class EnrollmentSerializer(serializers.ModelSerializer):
+165: class SeanceSerializer(serializers.ModelSerializer):
+185: class DocumentTemplateSerializer(serializers.ModelSerializer):
+193: class DocumentRequestSerializer(serializers.ModelSerializer):
+206: class GeneratedDocumentSerializer(serializers.ModelSerializer):
+217: class AuditLogSerializer(serializers.ModelSerializer):
+
+===== api/views.py =====
+
+29: class LoginView(TokenObtainPairView):
+43: @api_view(["GET", "PATCH"])
+44: @permission_classes([IsAuthenticated])
+45: def me(request):
+56: @api_view(["POST"])
+57: @permission_classes([IsAuthenticated])
+58: def change_password(request):
+73: class UserViewSet(viewsets.ModelViewSet):
+116: class AuditedModelViewSet(viewsets.ModelViewSet):
+134: class NiveauViewSet(AuditedModelViewSet):
+142: class AnneeViewSet(AuditedModelViewSet):
+158: class DepartementViewSet(AuditedModelViewSet):
+180: class FiliereViewSet(AuditedModelViewSet):
+203: class TeacherViewSet(AuditedModelViewSet):
+228: class StudentViewSet(AuditedModelViewSet):
+263: class MatiereViewSet(AuditedModelViewSet):
+284: class EnrollmentViewSet(AuditedModelViewSet):
+314: class SeanceViewSet(AuditedModelViewSet):
+328: class DocumentTemplateViewSet(AuditedModelViewSet):
+336: class DocumentRequestViewSet(AuditedModelViewSet):
+361: class GeneratedDocumentViewSet(AuditedModelViewSet):
+394: class AuditLogViewSet(viewsets.ReadOnlyModelViewSet):
+408: @api_view(["GET"])
+409: @permission_classes([IsAuthenticated])
+410: def dashboard_stats(request):
+446: @api_view(["POST"])
+447: @permission_classes([IsAuthenticated])
+448: def ai_chat(request):
+457: @api_view(["GET"])
+458: @permission_classes([IsAuthenticated])
+459: def ai_search(request):
+468: @api_view(["POST"])
+469: @permission_classes([IsStaffMember])
+470: def ai_assistant(request):
+478: @api_view(["POST"])
+479: @permission_classes([IsStaffMember])
+480: def ai_analysis(request):
+487: @api_view(["POST"])
+488: @permission_classes([IsStaffMember])
+489: def ai_draft_document(request):
+498: @api_view(["GET"])
+499: @permission_classes([IsStaffMember])
+500: def document_defaults(request):
+516: @api_view(["GET"])
+517: @permission_classes([IsAuthenticated])
+518: def my_seances(request):
+534: @api_view(["GET"])
+535: @permission_classes([IsAuthenticated])
+536: def enums(request):
+
+===== api/urls.py =====
+
+25: path("auth/login/", views.LoginView.as_view(), name="login"),
+26: path("auth/refresh/", TokenRefreshView.as_view(), name="refresh"),
+27: path("auth/me/", views.me, name="me"),
+28: path("auth/password/", views.change_password, name="change_password"),
+31: path("dashboard/stats/", views.dashboard_stats, name="dashboard_stats"),
+32: path("mon-emploi-du-temps/", views.my_seances, name="my_seances"),
+35: path("enums/", views.enums, name="enums"),
+36: path("documents/defaults/", views.document_defaults, name="document_defaults"),
+39: path("ia/chat/", views.ai_chat, name="ai_chat"),
+40: path("ia/recherche/", views.ai_search, name="ai_search"),
+41: path("ia/assistant/", views.ai_assistant, name="ai_assistant"),
+42: path("ia/analyse/", views.ai_analysis, name="ai_analysis"),
+43: path("ia/brouillon-document/", views.ai_draft_document, name="ai_draft_document"),
+45: path("", include(router.urls)),
+
+===== config/settings.py =====
+
+34: DEBUG = os.getenv("DJANGO_DEBUG", "True").lower() in ("1", "true", "yes")
+36: ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+37: CSRF_TRUSTED_ORIGINS = [
+45: INSTALLED_APPS = [
+142: STATIC_URL = "/static/"
+143: STATICFILES_DIRS = [BASE_DIR / "static"]
+144: STATIC_ROOT = BASE_DIR / "staticfiles"
+146: MEDIA_URL = "media/"
+147: MEDIA_ROOT = BASE_DIR / "media"
+168: CSRF_COOKIE_HTTPONLY = False
+170: SECURE_CONTENT_TYPE_NOSNIFF = True
+171: SECURE_BROWSER_XSS_FILTER = True
+178: OPENAI_API_KEY = secret_value("OPENAI_API_KEY", "").strip()
+179: OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+180: OPENAI_ENABLED = bool(OPENAI_API_KEY)
+193: REST_FRAMEWORK = {
+209: SIMPLE_JWT = {
+215: CORS_ALLOWED_ORIGINS = os.getenv(
+219: CORS_ALLOW_CREDENTIALS = True
+
+===== config/urls.py =====
+
+13: path("healthz/", lambda request: HttpResponse("ok", content_type="text/plain")),
+14: path("django-admin/", admin.site.urls),
+15: path("api/", include("api.urls")),
+16: path("", RedirectView.as_view(pattern_name="dashboard:home")),
+17: path("tableau-de-bord/", include("dashboard.urls")),
+18: path("comptes/", include("accounts.urls")),
+19: path("gestion/", include("core.urls")),
+20: path("inscriptions/", include("enrollments.urls")),
+21: path("emplois-du-temps/", include("schedules.urls")),
+22: path("documents/", include("documents.urls")),
+23: path("ia/", include("aiassistant.urls")),
+
+===== infra/gke/workloads.yaml =====
+
+2: kind: Service
+4:   name: postgres
+5:   namespace: eni
+14: kind: StatefulSet
+16:   name: postgres
+17:   namespace: eni
+20:   replicas: 1
+44:         image: postgres:17-bookworm@sha256:051f7b7b3abdd564d5d1bd1e8c4b9c1b6e77087d1dd22020ede611c096a272e0
+96: kind: NetworkPolicy
+98:   name: eni-postgres-network-policy
+99:   namespace: eni
+141: kind: Service
+143:   name: backend
+144:   namespace: eni
+152: kind: Deployment
+154:   name: backend
+155:   namespace: eni
+160:   replicas: 1
+181:         image: BACKEND_IMAGE
+253: kind: NetworkPolicy
+255:   name: eni-backend-network-policy
+256:   namespace: eni
+315: kind: PersistentVolumeClaim
+317:   name: eni-media
+318:   namespace: eni
+326: kind: Service
+328:   name: frontend
+329:   namespace: eni
+337: kind: Deployment
+339:   name: frontend
+340:   namespace: eni
+345:   replicas: 1
+363:         image: FRONTEND_IMAGE
+402: kind: NetworkPolicy
+404:   name: eni-frontend-network-policy
+405:   namespace: eni
+450: kind: NetworkPolicy
+452:   name: eni-migrations-network-policy
+453:   namespace: eni
+
+===== infra/gke/public.yaml =====
+
+2: kind: BackendConfig
+4:   name: eni-web
+5:   namespace: eni
+14: kind: ManagedCertificate
+16:   name: eni-web
+17:   namespace: eni
+23: kind: FrontendConfig
+25:   name: eni-web
+26:   namespace: eni
+32: kind: Ingress
+34:   name: eni-web
+35:   namespace: eni
+
+===== .github/workflows/deploy-gke.yml =====
+
+4:   push:
+8:   contents: read
+9:   id-token: write
+10:   security-events: write
+13:   group: eni-production
+14:   cancel-in-progress: false
+22:   secrets-sast-iac:
+31:       - name: Détecter les secrets avec GitGuardian
+32:         uses: GitGuardian/ggshield/actions/secret@v1.55.0
+36:       - name: Analyser le code avec Semgrep
+37:         uses: semgrep/semgrep-action@v1
+41:       - name: Vérifier les manifestes avec Checkov
+42:         uses: bridgecrewio/checkov-action@v12
+49:   build-scan:
+68:       - name: Construire backend et frontend
+73:       - name: Afficher les vulnérabilités backend dans les logs
+74:         uses: aquasecurity/trivy-action@v0.36.0
+83:       - name: Afficher les vulnérabilités frontend dans les logs
+85:         uses: aquasecurity/trivy-action@v0.36.0
+94:       - name: Scanner backend avec Trivy
+95:         uses: aquasecurity/trivy-action@v0.36.0
+106:       - name: Scanner frontend avec Trivy
+107:         uses: aquasecurity/trivy-action@v0.36.0
+118:       - name: Publier les alertes Trivy backend
+120:         uses: github/codeql-action/upload-sarif@v3
+125:       - name: Publier les alertes Trivy frontend
+127:         uses: github/codeql-action/upload-sarif@v3
+132:       - name: Authentifier Cloud Build et Artifact Registry
+134:         uses: google-github-actions/auth@v3
+140:       - name: Publier les images validées
+148:   deploy:
+158:       - name: Authentifier Google Cloud
+159:         uses: google-github-actions/auth@v3
+164:       - name: Connecter kubectl au cluster
+165:         uses: google-github-actions/get-gke-credentials@v3
+171:       - name: Appliquer l’accès Secret Manager OpenAI
+174:       - name: Appliquer les politiques réseau
+179:       - name: Migrer PostgreSQL et déployer les images
+209:   zap-dast:
+214:       - name: Tester le portail public avec ZAP
+215:         uses: zaproxy/action-baseline@v0.15.0

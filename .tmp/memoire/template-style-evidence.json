@@ -1,0 +1,168 @@
+{
+  "input": "C:\\Users\\WINDOWS 10\\Documents\\ENI_PROJECT\\Memoire_M2_ASR_WORTHY.docx",
+  "fonts_by_char_count": {},
+  "direct_run_formatting_runs": 765,
+  "direct_paragraph_formatting_paragraphs": 2209,
+  "heading_like_paragraphs_not_heading_style": [
+    {
+      "para_index": 3,
+      "text": "\u00c9COLE NATIONALE D\u2019INFORMATIQUE",
+      "style": "Normal"
+    },
+    {
+      "para_index": 4,
+      "text": "M\u00c9MOIRE DE FIN D\u2019\u00c9TUDES POUR L\u2019OBTENTION DU DIPL\u00d4ME DE",
+      "style": "Normal"
+    },
+    {
+      "para_index": 5,
+      "text": "MASTER PROFESSIONNEL",
+      "style": "Normal"
+    },
+    {
+      "para_index": 6,
+      "text": "Mention : Informatique",
+      "style": "Normal"
+    },
+    {
+      "para_index": 7,
+      "text": "Parcours : Administration des Syst\u00e8mes, R\u00e9seaux et S\u00e9curit\u00e9s",
+      "style": "Normal"
+    },
+    {
+      "para_index": 10,
+      "text": "Pr\u00e9sent\u00e9 le : 18 novembre 2026",
+      "style": "Normal"
+    },
+    {
+      "para_index": 11,
+      "text": "Par : Monsieur NANTENAINA Alex Far\u00e9",
+      "style": "Normal"
+    },
+    {
+      "para_index": 16,
+      "text": "NANTENAINA Alex Far\u00e9",
+      "style": "Normal"
+    },
+    {
+      "para_index": 20,
+      "text": "FORMTION ET DIPLOME BTENU",
+      "style": "Normal"
+    },
+    {
+      "para_index": 23,
+      "text": "2023-2024\u00a0: Obtention du dipl\u00f4me de Licence en Informatique",
+      "style": "List Bullet"
+    },
+    {
+      "para_index": 24,
+      "text": "2021 \u2013 2024 : Formation en licence professionnelle en informatique",
+      "style": "List Bullet"
+    },
+    {
+      "para_index": 25,
+      "text": "2021 : Obtention du dipl\u00f4me de Baccalaur\u00e9at, s\u00e9rie scientifique",
+      "style": "List Bullet"
+    },
+    {
+      "para_index": 27,
+      "text": "EXPERIENCES PROFESSIONNELLES ET REALISATIONS",
+      "style": "Normal"
+    },
+    {
+      "para_index": 37,
+      "text": "Novembre 2022 \u2013 Janvier 2023 : D\u00e9veloppeur Mobile Junior et AdminSys \u2013 MAROLOOK",
+      "style": "List Bullet"
+    },
+    {
+      "para_index": 44,
+      "text": "COMPETENCES TECHNIQUES",
+      "style": "Normal"
+    },
+    {
+      "para_index": 45,
+      "text": "Langages de programmation \u2014 Kotlin, Java, JavaScript, Python, PHP, SQL",
+      "style": "Normal"
+    },
+    {
+      "para_index": 46,
+      "text": "Frameworks et SDK \u2014 React Native, Android SDK, Express.js, Laravel, Django",
+      "style": "Normal"
+    },
+    {
+      "para_index": 47,
+      "text": "D\u00e9veloppement frontend \u2014 JavaScript ES6+, React, Bootstrap, Tailwind CSS, AJAX",
+      "style": "Normal"
+    },
+    {
+      "para_index": 48,
+      "text": "D\u00e9veloppement backend \u2014 PHP orient\u00e9 objet, API REST, authentification JWT",
+      "style": "Normal"
+    },
+    {
+      "para_index": 49,
+      "text": "Bases de donn\u00e9es \u2014 MySQL, MariaDB, PostgreSQL, MongoDB",
+      "style": "Normal"
+    }
+  ],
+  "examples": {
+    "direct_paragraph_formatting": [
+      {
+        "para_index": 1,
+        "text": "   \t",
+        "style": "Normal"
+      },
+      {
+        "para_index": 2,
+        "text": "",
+        "style": "Normal"
+      },
+      {
+        "para_index": 3,
+        "text": "\u00c9COLE NATIONALE D\u2019INFORMATIQUE",
+        "style": "Normal"
+      },
+      {
+        "para_index": 4,
+        "text": "M\u00c9MOIRE DE FIN D\u2019\u00c9TUDES POUR L\u2019OBTENTION DU DIPL\u00d4ME DE",
+        "style": "Normal"
+      },
+      {
+        "para_index": 5,
+        "text": "MASTER PROFESSIONNEL",
+        "style": "Normal"
+      }
+    ],
+    "direct_run_formatting": [
+      {
+        "para_index": 3,
+        "run_text": "\u00c9COLE NATIONALE D\u2019INFORMATIQUE",
+        "style": "Normal"
+      },
+      {
+        "para_index": 4,
+        "run_text": "M\u00c9MOIRE DE FIN D\u2019\u00c9TUDES POUR L\u2019OBTENTION DU DIPL\u00d4ME DE",
+        "style": "Normal"
+      },
+      {
+        "para_index": 5,
+        "run_text": "MASTER PROFESSIONNEL",
+        "style": "Normal"
+      },
+      {
+        "para_index": 6,
+        "run_text": "Mention : Informatique",
+        "style": "Normal"
+      },
+      {
+        "para_index": 7,
+        "run_text": "Parcours : Administration des Syst\u00e8mes, R\u00e9seaux et S\u00e9curit\u00e9s",
+        "style": "Normal"
+      }
+    ]
+  },
+  "notes": [
+    "Direct formatting is not always wrong, but it often causes inconsistent output when templates change.",
+    "Heading-like paragraphs not using Heading styles can break TOC and accessibility."
+  ]
+}
