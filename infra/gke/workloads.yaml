@@ -157,9 +157,12 @@ metadata:
     checkov.io/skip1: CKV_K8S_14=CI replaces BACKEND_IMAGE with a versioned commit-SHA image tag before deployment.
     checkov.io/skip2: CKV_K8S_43=CI replaces BACKEND_IMAGE with a versioned commit-SHA image tag before deployment.
 spec:
-  replicas: 1
+  replicas: 2
   strategy:
-    type: Recreate
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels:
       app: backend
@@ -342,7 +345,7 @@ metadata:
     checkov.io/skip1: CKV_K8S_14=CI replaces FRONTEND_IMAGE with a versioned commit-SHA image tag before deployment.
     checkov.io/skip2: CKV_K8S_43=CI replaces FRONTEND_IMAGE with a versioned commit-SHA image tag before deployment.
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: frontend
@@ -352,6 +355,15 @@ spec:
         app: frontend
     spec:
       automountServiceAccountToken: false
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: topology.kubernetes.io/zone
+              labelSelector:
+                matchLabels:
+                  app: frontend
       securityContext:
         fsGroup: 10001
         runAsNonRoot: true

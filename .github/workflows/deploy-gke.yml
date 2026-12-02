@@ -176,6 +176,9 @@ jobs:
           awk 'BEGIN { RS="---"; ORS="---\n" } /kind: NetworkPolicy/ { print }' infra/gke/workloads.yaml |
             kubectl -n "$NAMESPACE" apply --server-side --field-manager=eni-github-actions -f -
 
+      - name: Appliquer les garanties de disponibilité
+        run: kubectl -n "$NAMESPACE" apply --server-side --field-manager=eni-github-actions -f infra/gke/availability.yaml
+
       - name: Migrer PostgreSQL et déployer les images
         env:
           GH_TOKEN: ${{ github.token }}
@@ -203,7 +206,11 @@ jobs:
           printf '%s\n' "$backend_manifest" |
             kubectl -n "$NAMESPACE" apply -f -
           kubectl -n "$NAMESPACE" rollout status deployment/backend --timeout=600s
-          kubectl -n "$NAMESPACE" set image deployment/frontend "nginx=$frontend_image"
+
+          frontend_manifest=$(awk 'BEGIN { RS="---" } /kind: Deployment/ && /name: frontend/ { print }' infra/gke/workloads.yaml |
+            sed "s|FRONTEND_IMAGE|$frontend_image|g")
+          printf '%s\n' "$frontend_manifest" |
+            kubectl -n "$NAMESPACE" apply -f -
           kubectl -n "$NAMESPACE" rollout status deployment/frontend --timeout=600s
 
   zap-dast:

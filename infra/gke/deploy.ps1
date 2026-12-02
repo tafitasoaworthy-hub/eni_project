@@ -78,6 +78,7 @@ if (!$BuiltImageTag) {
     Invoke-Checked gcloud builds submit . --project=$ProjectId --config=infra/gke/cloudbuild.yaml --substitutions="_REGISTRY=$registry,_TAG=$tag"
 }
 Apply-Manifest '{"apiVersion":"v1","kind":"Namespace","metadata":{"name":"eni"}}'
+Apply-Manifest (Get-Content -Raw infra/gke/github-deployer-rbac.yaml)
 Apply-Manifest (Get-Content -Raw infra/gke/eni-openai-service-account.yaml)
 Apply-Manifest (Get-Content -Raw infra/gke/secret-provider-openai.yaml)
 Create-SecretIfMissing eni-postgres {
@@ -115,6 +116,7 @@ try {
 }
 $remainingWorkloads = $parts[2..($parts.Count - 1)] | Where-Object { $_ -notmatch '(?m)^kind: NetworkPolicy\s*$' }
 Apply-Manifest ($remainingWorkloads -join "`n---`n")
+Apply-Manifest (Get-Content -Raw infra/gke/availability.yaml)
 Invoke-Kube rollout status deployment/backend --timeout=600s
 Invoke-Kube rollout status deployment/frontend --timeout=600s
 Invoke-Kube get pods

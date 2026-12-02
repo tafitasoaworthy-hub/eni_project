@@ -36,11 +36,31 @@ Depuis PowerShell, utilisez `.\infra\start-eni.ps1` et `.\infra\stop-eni.ps1`. L
 
 La base GKE démarre vide. Pour réutiliser les données WSL, prévoyez un export et une restauration PostgreSQL distincts. Cette configuration utilise une instance PostgreSQL et un disque persistant. Pour des données réelles, planifiez des sauvegardes et leur restauration.
 
+## Disponibilité et test de suppression d'un pod
+
+Le frontend et le backend tournent avec deux réplicas. Le frontend préfère répartir ses pods entre les zones disponibles. Les budgets de disponibilité gardent au moins un pod disponible pendant une interruption planifiée. Une suppression directe de pod contourne le budget, mais le Deployment recrée le pod.
+
+Testez chaque service en supprimant un seul pod à la fois :
+
+```powershell
+$pod = (kubectl -n eni get pods -l app=frontend -o jsonpath='{.items[0].metadata.name}').Trim()
+kubectl -n eni delete pod $pod
+kubectl -n eni rollout status deployment/frontend --timeout=300s
+kubectl -n eni get endpoints frontend
+
+$pod = (kubectl -n eni get pods -l app=backend -o jsonpath='{.items[0].metadata.name}').Trim()
+kubectl -n eni delete pod $pod
+kubectl -n eni rollout status deployment/backend --timeout=300s
+kubectl -n eni get endpoints backend
+```
+
+Les deux pods backend utilisent le même volume média `ReadWriteOnce`, fixé dans une seule zone. Ils peuvent se remplacer si un pod est supprimé, mais ne fournissent pas de tolérance à la panne de cette zone. PostgreSQL reste également une instance unique. Une haute disponibilité complète nécessite un stockage média partagé et une base PostgreSQL répliquée avec bascule.
+
 ## Déploiement automatique
 
 Le workflow GitHub Actions `deploy-gke.yml` se déclenche à chaque push sur `main`. Il exige d'abord les scans GitGuardian, Semgrep et Checkov, construit ensuite les images et bloque leur publication si Trivy détecte une vulnérabilité haute ou critique corrigible. Après les migrations PostgreSQL et le déploiement, OWASP ZAP lance le scan dynamique du portail. Les déploiements sont exécutés l'un après l'autre. Si un commit plus récent est déjà sur `main` au moment de déployer, le workflow laisse ce commit prendre le relais.
 
-GitHub s'authentifie auprès de Google Cloud avec Workload Identity Federation. Le compte `eni-github-deployer` peut publier dans `eni-images`, créer des tâches de migration dans l'espace Kubernetes `eni` et mettre à jour les déploiements `backend` et `frontend`. La configuration du domaine et les changements d'infrastructure se gèrent avec les commandes de ce guide.
+GitHub s'authentifie auprès de Google Cloud avec Workload Identity Federation. Le compte `eni-github-deployer` peut publier dans `eni-images`, créer des tâches de migration dans l'espace Kubernetes `eni`, mettre à jour les déploiements `backend` et `frontend` et gérer leurs budgets de disponibilité. La configuration du domaine et les changements d'infrastructure se gèrent avec les commandes de ce guide.
 
 Ajoutez la clé de scan GitGuardian dans les paramètres GitHub du dépôt, sous **Settings → Secrets and variables → Actions**, avec le nom `GITGUARDIAN_API_KEY`. Le pipeline échoue volontairement si cette clé manque ou si le scanner détecte un secret.
 
