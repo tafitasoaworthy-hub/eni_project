@@ -7,3 +7,14 @@ __pycache__/
 frontend/node_modules/
 frontend/dist/
 gha-creds-*.json
+
+# Documents personnels (mémoire, soutenance) : restent sur le poste, hors du dépôt public
+/.tmp/
+/memoire/
+/output/
+/*.docx
+/*.pptx
+/*.xlsx
+/*.png
+/prompt.txt
+~$*
