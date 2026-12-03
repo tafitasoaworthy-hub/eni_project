@@ -43,7 +43,7 @@ Le cluster écoute sur `127.0.0.1:5432` ; WSL2 relaie `localhost` depuis Windows
 donc Django (sur Windows) s'y connecte via `127.0.0.1:5432`. La configuration est
 lue depuis `.env` (variables `POSTGRES_*`). Pour revenir à SQLite : `DB_ENGINE=sqlite`.
 
-## Démarrage
+## Démarrage  hanana
 
 ### 1. Backend (API Django) — port 8000
 ```bash
