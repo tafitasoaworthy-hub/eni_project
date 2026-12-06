@@ -28,12 +28,12 @@ step 'Start PostgreSQL; keep its persistent volume'
 k scale statefulset/postgres --replicas=1 "${DRY[@]}"
 if [[ ${#DRY[@]} -eq 0 ]]; then k rollout status statefulset/postgres --timeout="${WAIT}s"; fi
 
-step 'Start the backend'
-k scale deployment/backend --replicas=1 "${DRY[@]}"
+step 'Start the backend with two replicas'
+k scale deployment/backend --replicas=2 "${DRY[@]}"
 if [[ ${#DRY[@]} -eq 0 ]]; then k rollout status deployment/backend --timeout="${WAIT}s"; fi
 
-step 'Start the frontend'
-k scale deployment/frontend --replicas=1 "${DRY[@]}"
+step 'Start the frontend with two replicas'
+k scale deployment/frontend --replicas=2 "${DRY[@]}"
 if [[ ${#DRY[@]} -eq 0 ]]; then k rollout status deployment/frontend --timeout="${WAIT}s"; fi
 
 if [[ ${#DRY[@]} -gt 0 ]]; then

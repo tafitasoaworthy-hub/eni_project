@@ -13,7 +13,7 @@ import {
   CalendarDays, Bot, Search,
 } from "lucide-react";
 
-const COLORS = ["#8b1a1a", "#1d6fb8", "#1f8a5b", "#c9a227", "#8a5ad2", "#b23a3a", "#3a9bd2", "#3cb37c"];
+const COLORS = ["#2563eb", "#0ea5e9", "#6366f1", "#c9a227", "#8b5cf6", "#14b8a6", "#38bdf8", "#a78bfa"];
 
 function StatCard({ icon: Icon, value, label, gradient }) {
   return (
@@ -84,7 +84,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <StatCard icon={GraduationCap} value={c.etudiants} label="Étudiants" gradient="bg-gradient-to-br from-brand-600 to-brand-500" />
         <StatCard icon={Users} value={c.enseignants} label="Enseignants" gradient="bg-gradient-to-br from-sky-700 to-sky-500" />
-        <StatCard icon={Network} value={c.departements} label="Départements" gradient="bg-gradient-to-br from-emerald-700 to-emerald-500" />
+        <StatCard icon={Network} value={c.departements} label="Départements" gradient="bg-gradient-to-br from-cyan-700 to-cyan-500" />
         <StatCard icon={FolderTree} value={c.filieres} label="Filières" gradient="bg-gradient-to-br from-amber-600 to-yellow-500" />
         <StatCard icon={FileSignature} value={c.inscriptions} label="Inscriptions" gradient="bg-gradient-to-br from-violet-700 to-violet-500" />
         <StatCard icon={BookOpen} value={c.matieres} label="Matières" gradient="bg-gradient-to-br from-slate-700 to-slate-500" />
@@ -105,7 +105,7 @@ export default function Dashboard() {
               <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} angle={-20} textAnchor="end" height={60} />
               <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
               <Tooltip />
-              <Bar dataKey="nb" name="Étudiants" fill="#8b1a1a" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="nb" name="Étudiants" fill="#2563eb" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -128,7 +128,7 @@ export default function Dashboard() {
               <XAxis dataKey="name" tick={{ fontSize: 11 }} />
               <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
               <Tooltip />
-              <Line type="monotone" dataKey="nb" name="Inscriptions" stroke="#1d6fb8" strokeWidth={2.5} dot={{ r: 4 }} />
+              <Line type="monotone" dataKey="nb" name="Inscriptions" stroke="#0ea5e9" strokeWidth={2.5} dot={{ r: 4 }} />
             </LineChart>
           </ResponsiveContainer>
         </ChartCard>
