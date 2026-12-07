@@ -16,10 +16,11 @@ export function Loading({ label = "Chargement..." }) {
 
 /* ---------------- Badge ---------------- */
 const STATUS_STYLES = {
-  VALIDEE: "bg-emerald-100 text-emerald-700",
+  VALIDEE: "bg-brand-100 text-brand-800",
+  APPROUVEE: "bg-brand-100 text-brand-800",
   EN_ATTENTE: "bg-amber-100 text-amber-700",
   REFUSEE: "bg-red-100 text-red-700",
-  ACTIF: "bg-emerald-100 text-emerald-700",
+  ACTIF: "bg-brand-100 text-brand-800",
   DIPLOME: "bg-sky-100 text-sky-700",
   SUSPENDU: "bg-amber-100 text-amber-700",
   ABANDON: "bg-slate-200 text-slate-600",
@@ -92,7 +93,7 @@ export function ToastProvider({ children }) {
     info: (m) => push("info", m),
   };
   const icons = {
-    success: <CheckCircle2 className="h-5 w-5 text-emerald-500" />,
+    success: <CheckCircle2 className="h-5 w-5 text-brand-600" />,
     error: <AlertCircle className="h-5 w-5 text-red-500" />,
     info: <Info className="h-5 w-5 text-sky-500" />,
   };

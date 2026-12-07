@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/client";
 import { useList } from "../hooks/useList";
@@ -26,12 +26,19 @@ export default function CrudResource({
   rowLink,
   extraActions,
   rowActions,
+  highlightRowId,
 }) {
   const toast = useToast();
   const nav = useNavigate();
   const [showArchived, setShowArchived] = useState(false);
   const initial = archivable ? { archived: "false" } : {};
   const { results, count, loading, params, setParam, refresh } = useList(endpoint, initial);
+
+  useEffect(() => {
+    if (!highlightRowId || loading) return;
+    const row = document.getElementById(`crud-row-${highlightRowId}`);
+    if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [highlightRowId, loading, results]);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -171,7 +178,7 @@ export default function CrudResource({
               </thead>
               <tbody>
                 {results.map((row) => (
-                  <tr key={row.id} className="border-b border-slate-50 hover:bg-slate-50/60">
+                  <tr id={`crud-row-${row.id}`} key={row.id} className={`border-b border-slate-50 hover:bg-slate-50/60 ${String(row.id) === String(highlightRowId) ? "bg-brand-50 ring-2 ring-inset ring-brand-300" : ""}`}>
                     {columns.map((c) => (
                       <td key={c.key} className="px-4 py-3 align-middle">
                         {c.render ? c.render(row) : row[c.key]}

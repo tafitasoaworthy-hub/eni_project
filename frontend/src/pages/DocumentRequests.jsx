@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import api from "../api/client";
 import CrudResource from "../components/CrudResource";
 import { StatusBadge, useToast } from "../components/ui";
@@ -10,6 +10,7 @@ export default function DocumentRequests() {
   const { enums } = useRefData();
   const toast = useToast();
   const nav = useNavigate();
+  const [searchParams] = useSearchParams();
   const [students, setStudents] = useState([]);
 
   useEffect(() => {
@@ -23,13 +24,29 @@ export default function DocumentRequests() {
     toast.success("Statut mis à jour."); refresh();
   }
 
+  async function approveAndGenerate(row) {
+    try {
+      await api.post(`/demandes-documents/${row.id}/set_status/`, { statut: "VALIDEE" });
+      nav(`/documents/generer/${row.student}?type=${row.type_document}&demande=${row.id}`);
+    } catch {
+      toast.error("Impossible d’approuver cette demande.");
+    }
+  }
+
+  function generate(row) {
+    nav(`/documents/generer/${row.student}?type=${row.type_document}&demande=${row.id}`);
+  }
+
   return (
     <CrudResource
       endpoint="/demandes-documents/"
       title="Demandes de documents"
       canWrite
       searchable={false}
-      filters={[{ name: "statut", label: "Tous les statuts", options: enums.enrollment_status || [] }]}
+      filters={[{ name: "statut", label: "Tous les statuts", options: [
+        { value: "EN_ATTENTE", label: "En attente" }, { value: "VALIDEE", label: "Validée" }, { value: "REFUSEE", label: "Refusée" },
+      ] }]}
+      highlightRowId={searchParams.get("demande")}
       columns={[
         { key: "student_nom", label: "Étudiant", render: (r) => <div><div className="font-medium">{r.student_nom}</div><div className="text-xs text-slate-400">{r.student_matricule}</div></div> },
         { key: "type_display", label: "Type" },
@@ -39,9 +56,9 @@ export default function DocumentRequests() {
       ]}
       rowActions={(row, refresh) => (
         <>
-          <button className="btn-ghost btn-sm text-brand-600" title="Générer le document" onClick={() => nav(`/documents/generer/${row.student}?type=${row.type_document}`)}><FilePlus2 className="h-4 w-4" /></button>
-          {row.statut !== "VALIDEE" && <button className="btn-ghost btn-sm text-emerald-600" title="Valider" onClick={() => setStatus(row, refresh, "VALIDEE")}><Check className="h-4 w-4" /></button>}
-          {row.statut !== "REFUSEE" && <button className="btn-ghost btn-sm text-red-500" title="Refuser" onClick={() => setStatus(row, refresh, "REFUSEE")}><X className="h-4 w-4" /></button>}
+          {row.statut === "EN_ATTENTE" && <button className="btn-primary btn-sm" title="Approuver puis préparer le document" onClick={() => approveAndGenerate(row)}><Check className="h-4 w-4" /><span className="hidden xl:inline">Approuver · Générer</span></button>}
+          {row.statut === "VALIDEE" && <button className="btn-ghost btn-sm text-brand-600" title="Générer le document" onClick={() => generate(row)}><FilePlus2 className="h-4 w-4" /></button>}
+          {row.statut === "EN_ATTENTE" && <button className="btn-ghost btn-sm text-red-500" title="Refuser" onClick={() => setStatus(row, refresh, "REFUSEE")}><X className="h-4 w-4" /></button>}
         </>
       )}
       fields={[

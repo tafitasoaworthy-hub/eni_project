@@ -77,7 +77,7 @@ export default function StudentDetail() {
               {docs.map((d) => (
                 <li key={d.id} className="flex items-center justify-between py-2 text-sm">
                   <span className="flex items-center gap-2"><FileText className="h-4 w-4 text-slate-400" /> {d.titre}
-                    {d.valide && <span className="badge bg-emerald-100 text-emerald-700">validé</span>}
+                    {d.valide && <span className="badge bg-brand-100 text-brand-800">validé</span>}
                     {d.genere_par_ia && <span className="badge bg-sky-100 text-sky-700">IA</span>}
                   </span>
                   <button className="btn-ghost btn-sm" onClick={() => openDocumentPdf(d.id)}>PDF</button>

@@ -38,7 +38,7 @@ export default function GeneratedDocuments() {
                   <td className="px-4 py-3">{d.valide ? <StatusBadge value="VALIDEE" label="Validé" /> : <StatusBadge value="EN_ATTENTE" label="En attente" />}</td>
                   <td className="px-4 py-3"><div className="flex justify-end gap-1">
                     <button className="btn-ghost btn-sm" title="PDF" onClick={() => openDocumentPdf(d.id)}><Download className="h-4 w-4" /></button>
-                    {!d.valide && <button className="btn-ghost btn-sm text-emerald-600" title="Valider" onClick={() => validate(d)}><Check className="h-4 w-4" /></button>}
+                    {!d.valide && <button className="btn-ghost btn-sm text-brand-600" title="Valider" onClick={() => validate(d)}><Check className="h-4 w-4" /></button>}
                     <button className="btn-ghost btn-sm" title="Archiver" onClick={() => toggleArch(d)}><Archive className="h-4 w-4" /></button>
                   </div></td>
                 </tr>

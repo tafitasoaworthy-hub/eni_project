@@ -5,12 +5,12 @@ export default {
     extend: {
       colors: {
         brand: {
-          50: "#eff6ff", 100: "#dbeafe", 200: "#bfdbfe", 300: "#93c5fd",
-          400: "#60a5fa", 500: "#3b82f6", 600: "#2563eb", 700: "#1d4ed8",
-          800: "#1e40af", 900: "#1e3a8a",
+          50: "#f2f7f3", 100: "#e5eee7", 200: "#ccddd0", 300: "#abc7b2",
+          400: "#83aa90", 500: "#659276", 600: "#4d795f", 700: "#3b624d",
+          800: "#2e4f3e", 900: "#203c30",
         },
-        gold: "#c9a227",
-        ink: "#1d2330",
+        gold: "#c99b52",
+        ink: "#18352b",
       },
       fontFamily: {
         sans: ["Inter", "Segoe UI", "system-ui", "sans-serif"],

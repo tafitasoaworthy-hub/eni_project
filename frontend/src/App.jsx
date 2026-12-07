@@ -17,6 +17,9 @@ import Enrollments from "./pages/Enrollments";
 import Schedules from "./pages/Schedules";
 import MySchedule from "./pages/MySchedule";
 import DocumentRequests from "./pages/DocumentRequests";
+import MyDocumentRequests from "./pages/MyDocumentRequests";
+import TeacherScheduleRequests from "./pages/TeacherScheduleRequests";
+import ScheduleChangeRequests from "./pages/ScheduleChangeRequests";
 import GeneratedDocuments from "./pages/GeneratedDocuments";
 import DocumentGenerate from "./pages/DocumentGenerate";
 import Templates from "./pages/Templates";
@@ -54,6 +57,8 @@ export default function App() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/profil" element={<Profile />} />
         <Route path="/mon-emploi-du-temps" element={<MySchedule />} />
+        <Route path="/mes-demandes-documents" element={<Protected roles={["isEtudiant"]}><MyDocumentRequests /></Protected>} />
+        <Route path="/demandes-changement-edt" element={<Protected roles={["isEnseignant"]}><TeacherScheduleRequests /></Protected>} />
 
         <Route path="/etudiants" element={<Protected roles={["isStaff"]}><Students /></Protected>} />
         <Route path="/etudiants/:id" element={<Protected roles={["isStaff"]}><StudentDetail /></Protected>} />
@@ -65,6 +70,7 @@ export default function App() {
         <Route path="/annees" element={<Protected roles={["isAdmin"]}><Annees /></Protected>} />
         <Route path="/inscriptions" element={<Protected roles={["isStaff"]}><Enrollments /></Protected>} />
         <Route path="/emplois-du-temps" element={<Protected roles={["isStaff"]}><Schedules /></Protected>} />
+        <Route path="/demandes-edt" element={<Protected roles={["isAdmin"]}><ScheduleChangeRequests /></Protected>} />
 
         <Route path="/demandes" element={<Protected roles={["isStaff"]}><DocumentRequests /></Protected>} />
         <Route path="/documents" element={<Protected roles={["isStaff"]}><GeneratedDocuments /></Protected>} />

@@ -26,11 +26,11 @@ export default function Annees() {
         { key: "date_debut", label: "Début", render: (r) => r.date_debut || "—" },
         { key: "date_fin", label: "Fin", render: (r) => r.date_fin || "—" },
         { key: "nb_inscriptions", label: "Inscriptions", render: (r) => <span className="chip">{r.nb_inscriptions}</span> },
-        { key: "courante", label: "Courante", render: (r) => r.courante ? <span className="badge bg-emerald-100 text-emerald-700">Courante</span> : "—" },
+        { key: "courante", label: "Courante", render: (r) => r.courante ? <span className="badge bg-brand-100 text-brand-800">Courante</span> : "—" },
       ]}
       rowActions={(row, refresh) =>
         !row.courante && (
-          <button className="btn-ghost btn-sm text-emerald-600" title="Définir comme courante" onClick={() => setCurrent(row, refresh)}>
+          <button className="btn-ghost btn-sm text-brand-600" title="Définir comme courante" onClick={() => setCurrent(row, refresh)}>
             <CheckCircle2 className="h-4 w-4" />
           </button>
         )

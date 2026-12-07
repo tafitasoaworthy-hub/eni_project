@@ -13,7 +13,7 @@ import {
   CalendarDays, Bot, Search,
 } from "lucide-react";
 
-const COLORS = ["#2563eb", "#0ea5e9", "#6366f1", "#c9a227", "#8b5cf6", "#14b8a6", "#38bdf8", "#a78bfa"];
+const COLORS = ["#4d795f", "#83aa90", "#c99b52", "#718b7b", "#a9bfad", "#d08b68", "#607d70", "#c5d4c6"];
 
 function StatCard({ icon: Icon, value, label, gradient }) {
   return (
@@ -28,18 +28,22 @@ function StatCard({ icon: Icon, value, label, gradient }) {
 function StudentHome({ user }) {
   return (
     <div>
-      <div className="mb-6 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 p-6 text-white">
+      <div className="relative mb-6 overflow-hidden rounded-2xl bg-gradient-to-br from-brand-900 via-brand-700 to-brand-500 p-6 text-white shadow-soft sm:p-8">
+        <div className="pointer-events-none absolute -right-8 -top-16 h-56 w-56 rounded-full border-[28px] border-white/10" />
+        <div className="pointer-events-none absolute right-24 top-20 h-20 w-20 rounded-full bg-white/10 blur-xl" />
+        <div className="relative">
         <h2 className="text-2xl font-bold">Bienvenue, {user.full_name}</h2>
-        <p className="opacity-80">Espace étudiant — Université ENI</p>
+        <p className="mt-2 max-w-lg text-sm leading-6 text-white/80">Retrouvez vos informations de scolarité, vos cours et l’assistance universitaire depuis votre espace personnel.</p>
+        </div>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
-        <Link to="/mon-emploi-du-temps" className="card flex items-center gap-3 p-5 hover:shadow-soft">
+        <Link to="/mon-emploi-du-temps" className="card flex items-center gap-3 p-5 transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-soft">
           <CalendarDays className="h-6 w-6 text-brand-600" /> Mon emploi du temps
         </Link>
-        <Link to="/chatbot" className="card flex items-center gap-3 p-5 hover:shadow-soft">
+        <Link to="/chatbot" className="card flex items-center gap-3 p-5 transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-soft">
           <Bot className="h-6 w-6 text-brand-600" /> Assistant virtuel
         </Link>
-        <Link to="/recherche" className="card flex items-center gap-3 p-5 hover:shadow-soft">
+        <Link to="/recherche" className="card flex items-center gap-3 p-5 transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-soft">
           <Search className="h-6 w-6 text-brand-600" /> Recherche intelligente
         </Link>
       </div>
@@ -82,16 +86,16 @@ export default function Dashboard() {
       />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <StatCard icon={GraduationCap} value={c.etudiants} label="Étudiants" gradient="bg-gradient-to-br from-brand-600 to-brand-500" />
-        <StatCard icon={Users} value={c.enseignants} label="Enseignants" gradient="bg-gradient-to-br from-sky-700 to-sky-500" />
-        <StatCard icon={Network} value={c.departements} label="Départements" gradient="bg-gradient-to-br from-cyan-700 to-cyan-500" />
-        <StatCard icon={FolderTree} value={c.filieres} label="Filières" gradient="bg-gradient-to-br from-amber-600 to-yellow-500" />
-        <StatCard icon={FileSignature} value={c.inscriptions} label="Inscriptions" gradient="bg-gradient-to-br from-violet-700 to-violet-500" />
-        <StatCard icon={BookOpen} value={c.matieres} label="Matières" gradient="bg-gradient-to-br from-slate-700 to-slate-500" />
+        <StatCard icon={GraduationCap} value={c.etudiants} label="Étudiants" gradient="bg-gradient-to-br from-brand-800 to-brand-500" />
+        <StatCard icon={Users} value={c.enseignants} label="Enseignants" gradient="bg-gradient-to-br from-[#557d70] to-[#81a897]" />
+        <StatCard icon={Network} value={c.departements} label="Départements" gradient="bg-gradient-to-br from-[#355b4b] to-[#6c947b]" />
+        <StatCard icon={FolderTree} value={c.filieres} label="Filières" gradient="bg-gradient-to-br from-[#ad8041] to-[#d0ad70]" />
+        <StatCard icon={FileSignature} value={c.inscriptions} label="Inscriptions" gradient="bg-gradient-to-br from-[#687b70] to-[#9eafa0]" />
+        <StatCard icon={BookOpen} value={c.matieres} label="Matières" gradient="bg-gradient-to-br from-[#394b43] to-[#71877a]" />
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <MiniStat label="Inscriptions validées" value={c.inscriptions_validees} color="text-emerald-600" />
+        <MiniStat label="Inscriptions validées" value={c.inscriptions_validees} color="text-brand-600" />
         <MiniStat label="Inscriptions en attente" value={c.inscriptions_attente} color="text-amber-600" />
         <MiniStat label="Demandes de documents" value={c.demandes} color="text-sky-600" />
         <MiniStat label="Documents générés" value={c.documents} color="text-brand-600" />
@@ -105,7 +109,7 @@ export default function Dashboard() {
               <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} angle={-20} textAnchor="end" height={60} />
               <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
               <Tooltip />
-              <Bar dataKey="nb" name="Étudiants" fill="#2563eb" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="nb" name="Étudiants" fill="#4d795f" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -128,7 +132,7 @@ export default function Dashboard() {
               <XAxis dataKey="name" tick={{ fontSize: 11 }} />
               <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
               <Tooltip />
-              <Line type="monotone" dataKey="nb" name="Inscriptions" stroke="#0ea5e9" strokeWidth={2.5} dot={{ r: 4 }} />
+              <Line type="monotone" dataKey="nb" name="Inscriptions" stroke="#659276" strokeWidth={3} dot={{ r: 4, fill: "#4d795f" }} />
             </LineChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -137,7 +141,7 @@ export default function Dashboard() {
           <ResponsiveContainer width="100%" height={240}>
             <PieChart>
               <Pie data={docData} dataKey="value" nameKey="name" outerRadius={90}>
-                {docData.map((_, i) => <Cell key={i} fill={["#c9a227", "#1f8a5b", "#b23a3a"][i % 3]} />)}
+                {docData.map((_, i) => <Cell key={i} fill={["#c99b52", "#4d795f", "#bd6558"][i % 3]} />)}
               </Pie>
               <Legend /><Tooltip />
             </PieChart>
@@ -145,7 +149,7 @@ export default function Dashboard() {
         </ChartCard>
       </div>
 
-      <Link to="/analyse" className="mt-5 flex items-center justify-between rounded-xl bg-white p-4 shadow-card hover:shadow-soft">
+      <Link to="/analyse" className="mt-5 flex items-center justify-between rounded-2xl border border-brand-100 bg-white p-4 shadow-card transition hover:border-brand-300 hover:shadow-soft">
         <span className="flex items-center gap-2 font-medium text-slate-700"><Bot className="h-5 w-5 text-brand-600" /> Obtenir une synthèse IA des statistiques</span>
         <span className="text-brand-600">→</span>
       </Link>

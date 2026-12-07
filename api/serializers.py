@@ -6,7 +6,7 @@ from core.models import (
     AnneeUniversitaire, Niveau, Departement, Filiere, Teacher, Student, Matiere,
 )
 from enrollments.models import Enrollment
-from schedules.models import Seance
+from schedules.models import Seance, ScheduleChangeRequest
 from documents.models import DocumentTemplate, DocumentRequest, GeneratedDocument
 from accounts.models import AuditLog
 
@@ -195,12 +195,40 @@ class DocumentRequestSerializer(serializers.ModelSerializer):
     student_matricule = serializers.CharField(source="student.matricule", read_only=True)
     type_display = serializers.CharField(source="get_type_document_display", read_only=True)
     statut_display = serializers.CharField(source="get_statut_display", read_only=True)
+    has_document = serializers.SerializerMethodField()
+    document_id = serializers.SerializerMethodField()
 
     class Meta:
         model = DocumentRequest
         fields = ["id", "student", "student_nom", "student_matricule", "type_document",
-                  "type_display", "motif", "statut", "statut_display", "commentaire", "created_at"]
-        read_only_fields = ["created_at"]
+                  "type_display", "motif", "statut", "statut_display", "commentaire", "has_document", "document_id", "created_at"]
+        read_only_fields = ["statut", "commentaire", "created_at"]
+
+    def get_has_document(self, obj):
+        return self.get_document_id(obj) is not None
+
+    def get_document_id(self, obj):
+        return obj.documents.filter(archived=False, valide=True).values_list("id", flat=True).first()
+
+
+class StudentDocumentRequestSerializer(serializers.ModelSerializer):
+    student_nom = serializers.CharField(source="student.full_name", read_only=True)
+    type_display = serializers.CharField(source="get_type_document_display", read_only=True)
+    statut_display = serializers.CharField(source="get_statut_display", read_only=True)
+    has_document = serializers.SerializerMethodField()
+    document_id = serializers.SerializerMethodField()
+
+    class Meta:
+        model = DocumentRequest
+        fields = ["id", "student", "student_nom", "type_document", "type_display", "motif",
+                  "statut", "statut_display", "commentaire", "has_document", "document_id", "created_at"]
+        read_only_fields = ["student", "statut", "commentaire", "created_at"]
+
+    def get_has_document(self, obj):
+        return self.get_document_id(obj) is not None
+
+    def get_document_id(self, obj):
+        return obj.documents.filter(archived=False, valide=True).values_list("id", flat=True).first()
 
 
 class GeneratedDocumentSerializer(serializers.ModelSerializer):
@@ -209,9 +237,52 @@ class GeneratedDocumentSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = GeneratedDocument
-        fields = ["id", "student", "student_nom", "type_document", "type_display", "titre",
+        fields = ["id", "student", "student_nom", "demande", "type_document", "type_display", "titre",
                   "contenu", "valide", "genere_par_ia", "archived", "created_at"]
         read_only_fields = ["created_at"]
+
+    def validate(self, attrs):
+        demande = attrs.get("demande")
+        student = attrs.get("student", getattr(self.instance, "student", None))
+        if demande and demande.student_id != getattr(student, "id", None):
+            raise serializers.ValidationError({"demande": "La demande ne correspond pas à cet étudiant."})
+        if demande and demande.statut != DocumentRequest.Statut.VALIDEE:
+            raise serializers.ValidationError({"demande": "La demande doit être approuvée avant la génération."})
+        return attrs
+
+
+class ScheduleChangeRequestSerializer(serializers.ModelSerializer):
+    enseignant_nom = serializers.CharField(source="enseignant.full_name", read_only=True)
+    matiere_nom = serializers.CharField(source="seance.matiere.nom", read_only=True)
+    jour_actuel_display = serializers.CharField(source="seance.get_jour_display", read_only=True)
+    statut_display = serializers.CharField(source="get_statut_display", read_only=True)
+
+    class Meta:
+        model = ScheduleChangeRequest
+        fields = ["id", "enseignant", "enseignant_nom", "seance", "matiere_nom",
+                  "jour_actuel_display", "seance_jour", "seance_heure_debut", "seance_heure_fin",
+                  "seance_salle", "raison", "nouveau_jour", "nouvelle_heure_debut",
+                  "nouvelle_heure_fin", "nouvelle_salle", "statut", "statut_display",
+                  "commentaire", "created_at"]
+        read_only_fields = ["enseignant", "statut", "commentaire", "created_at"]
+
+    seance_jour = serializers.IntegerField(source="seance.jour", read_only=True)
+    seance_heure_debut = serializers.TimeField(source="seance.heure_debut", read_only=True)
+    seance_heure_fin = serializers.TimeField(source="seance.heure_fin", read_only=True)
+    seance_salle = serializers.CharField(source="seance.salle", read_only=True)
+
+    def validate(self, attrs):
+        has_time = attrs.get("nouvelle_heure_debut") is not None or attrs.get("nouvelle_heure_fin") is not None
+        has_other_change = attrs.get("nouveau_jour") is not None or bool(attrs.get("nouvelle_salle", "").strip())
+        if not has_time and not has_other_change:
+            raise serializers.ValidationError("Indiquez au moins un changement demandé (jour, horaire ou salle).")
+        if has_time and (attrs.get("nouvelle_heure_debut") is None or attrs.get("nouvelle_heure_fin") is None):
+            raise serializers.ValidationError({"nouvelle_heure_fin": "Indiquez les deux heures pour changer l'horaire."})
+        if has_time and attrs["nouvelle_heure_fin"] <= attrs["nouvelle_heure_debut"]:
+            raise serializers.ValidationError({"nouvelle_heure_fin": "L'heure de fin doit suivre l'heure de début."})
+        if not attrs.get("raison", "").strip():
+            raise serializers.ValidationError({"raison": "Expliquez la raison de votre demande."})
+        return attrs
 
 
 class AuditLogSerializer(serializers.ModelSerializer):

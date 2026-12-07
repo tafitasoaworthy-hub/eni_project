@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model, update_session_auth_hash
+from django.db import transaction
 from django.db.models import Count
 from django.http import HttpResponse
 from rest_framework import viewsets, status, filters
@@ -11,7 +12,7 @@ from core.models import (
     AnneeUniversitaire, Niveau, Departement, Filiere, Teacher, Student, Matiere,
 )
 from enrollments.models import Enrollment
-from schedules.models import Seance
+from schedules.models import Seance, ScheduleChangeRequest
 from documents.models import DocumentTemplate, DocumentRequest, GeneratedDocument, DocumentType
 from documents import services as docservices
 from accounts.models import AuditLog, log_action
@@ -336,38 +337,77 @@ class DocumentTemplateViewSet(AuditedModelViewSet):
 class DocumentRequestViewSet(AuditedModelViewSet):
     entity = "demande"
     serializer_class = S.DocumentRequestSerializer
-    permission_classes = [IsStaffMember]
+
+    def get_permissions(self):
+        if self.action in ("set_status", "update", "partial_update", "destroy"):
+            return [IsStaffMember()]
+        return [IsAuthenticated()]
+
+    def get_serializer_class(self):
+        if getattr(self.request.user, "is_etudiant", False):
+            return S.StudentDocumentRequestSerializer
+        return S.DocumentRequestSerializer
 
     def get_queryset(self):
         qs = DocumentRequest.objects.select_related("student")
+        if not self.request.user.is_staff_member:
+            if getattr(self.request.user, "is_etudiant", False):
+                qs = qs.filter(student__user=self.request.user)
+            else:
+                return qs.none()
         if self.request.query_params.get("statut"):
             qs = qs.filter(statut=self.request.query_params["statut"])
         return qs
 
     def perform_create(self, serializer):
-        obj = serializer.save(demande_par=self.request.user)
+        user = self.request.user
+        if getattr(user, "is_etudiant", False):
+            try:
+                student = user.student_profile
+            except Student.DoesNotExist:
+                from rest_framework.exceptions import PermissionDenied
+                raise PermissionDenied("Aucun profil étudiant n'est associé à ce compte.")
+            obj = serializer.save(student=student, demande_par=user)
+        elif user.is_staff_member:
+            obj = serializer.save(demande_par=user)
+        else:
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied("Seuls les étudiants et le personnel administratif peuvent créer une demande.")
         log_action(self.request, "DOCUMENT", f"Demande document : {obj}", obj)
 
     @action(detail=True, methods=["post"])
     def set_status(self, request, pk=None):
         r = self.get_object()
         statut = request.data.get("statut")
-        if statut in dict(DocumentRequest.Statut.choices):
-            r.statut = statut; r.traite_par = request.user; r.save()
-            log_action(request, "DOCUMENT", f"Demande {r} -> {statut}", r)
+        if statut not in (DocumentRequest.Statut.VALIDEE, DocumentRequest.Statut.REFUSEE):
+            return Response({"statut": "Choisissez Validée ou Refusée."}, status=status.HTTP_400_BAD_REQUEST)
+        r.statut = statut
+        r.traite_par = request.user
+        r.commentaire = request.data.get("commentaire", "")
+        r.save(update_fields=["statut", "traite_par", "commentaire", "updated_at"])
+        log_action(request, "DOCUMENT", f"Demande {r} -> {statut}", r)
         return Response(S.DocumentRequestSerializer(r).data)
 
 
 class GeneratedDocumentViewSet(AuditedModelViewSet):
     entity = "document"
     serializer_class = S.GeneratedDocumentSerializer
-    permission_classes = [IsStaffMember]
+
+    def get_permissions(self):
+        if self.request.method in ("GET", "HEAD", "OPTIONS"):
+            return [IsAuthenticated()]
+        return [IsStaffMember()]
 
     def get_queryset(self):
         qs = GeneratedDocument.objects.select_related("student")
+        if not self.request.user.is_staff_member:
+            if getattr(self.request.user, "is_etudiant", False):
+                qs = qs.filter(student__user=self.request.user, valide=True, archived=False)
+            else:
+                return qs.none()
         archived = self.request.query_params.get("archived")
         qs = qs.filter(archived=(archived == "true"))
-        if self.request.query_params.get("student"):
+        if self.request.user.is_staff_member and self.request.query_params.get("student"):
             qs = qs.filter(student_id=self.request.query_params["student"])
         return qs
 
@@ -389,6 +429,81 @@ class GeneratedDocumentViewSet(AuditedModelViewSet):
         resp = HttpResponse(pdf, content_type="application/pdf")
         resp["Content-Disposition"] = f'inline; filename="{d.type_document}_{d.student.matricule}.pdf"'
         return resp
+
+
+class ScheduleChangeRequestViewSet(viewsets.ModelViewSet):
+    serializer_class = S.ScheduleChangeRequestSerializer
+    http_method_names = ["get", "post", "head", "options"]
+
+    def get_permissions(self):
+        if self.action == "review":
+            return [IsAdmin()]
+        return [IsAuthenticated()]
+
+    def get_queryset(self):
+        qs = ScheduleChangeRequest.objects.select_related(
+            "enseignant", "seance", "seance__matiere", "traite_par",
+        )
+        user = self.request.user
+        if user.is_admin:
+            pass
+        elif getattr(user, "is_enseignant", False):
+            qs = qs.filter(enseignant__user=user)
+        else:
+            return qs.none()
+        if self.request.query_params.get("statut"):
+            qs = qs.filter(statut=self.request.query_params["statut"])
+        return qs
+
+    def perform_create(self, serializer):
+        user = self.request.user
+        if not getattr(user, "is_enseignant", False):
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied("Seul un enseignant peut demander une modification de son emploi du temps.")
+        try:
+            teacher = user.teacher_profile
+        except Teacher.DoesNotExist:
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied("Aucun profil enseignant n'est associé à ce compte.")
+        seance = serializer.validated_data["seance"]
+        if seance.enseignant_id != teacher.id:
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied("Vous ne pouvez demander une modification que pour vos propres séances.")
+        obj = serializer.save(enseignant=teacher)
+        log_action(self.request, "CREATE", f"Demande de changement EDT : {obj}", obj)
+
+    @action(detail=True, methods=["post"])
+    def review(self, request, pk=None):
+        statut = request.data.get("statut")
+        if statut not in (ScheduleChangeRequest.Statut.APPROUVEE, ScheduleChangeRequest.Statut.REFUSEE):
+            return Response({"statut": "Choisissez Approuvée ou Refusée."}, status=status.HTTP_400_BAD_REQUEST)
+
+        with transaction.atomic():
+            item = self.get_queryset().select_for_update().get(pk=pk)
+            if item.statut != ScheduleChangeRequest.Statut.EN_ATTENTE:
+                return Response({"detail": "Cette demande a déjà été traitée."}, status=status.HTTP_409_CONFLICT)
+            if statut == ScheduleChangeRequest.Statut.APPROUVEE:
+                seance = Seance.objects.select_for_update().get(pk=item.seance_id)
+                if item.nouveau_jour is not None:
+                    seance.jour = item.nouveau_jour
+                if item.nouvelle_heure_debut is not None:
+                    seance.heure_debut = item.nouvelle_heure_debut
+                    seance.heure_fin = item.nouvelle_heure_fin
+                if item.nouvelle_salle:
+                    seance.salle = item.nouvelle_salle
+                conflicts = seance.conflicts()
+                if conflicts:
+                    return Response(
+                        {"detail": "Le changement crée un conflit avec une autre séance. Modifiez l'emploi du temps avant d'approuver."},
+                        status=status.HTTP_409_CONFLICT,
+                    )
+                seance.save(update_fields=["jour", "heure_debut", "heure_fin", "salle"])
+            item.statut = statut
+            item.commentaire = request.data.get("commentaire", "")
+            item.traite_par = request.user
+            item.save(update_fields=["statut", "commentaire", "traite_par", "updated_at"])
+            log_action(request, "UPDATE", f"Demande de changement EDT {item} -> {statut}", item)
+        return Response(self.get_serializer(item).data)
 
 
 class AuditLogViewSet(viewsets.ReadOnlyModelViewSet):

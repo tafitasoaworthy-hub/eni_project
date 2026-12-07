@@ -8,6 +8,7 @@ import { Save, Bot, ArrowLeft } from "lucide-react";
 export default function DocumentGenerate() {
   const { studentId } = useParams();
   const [sp] = useSearchParams();
+  const demandeId = sp.get("demande");
   const nav = useNavigate();
   const toast = useToast();
   const { enums } = useRefData();
@@ -45,7 +46,8 @@ export default function DocumentGenerate() {
   async function save() {
     try {
       const { data } = await api.post("/documents-generes/", {
-        student: studentId, type_document: typeDoc, titre, contenu, valide, genere_par_ia: aiUsed === true,
+        student: studentId, ...(demandeId ? { demande: Number(demandeId) } : {}),
+        type_document: typeDoc, titre, contenu, valide, genere_par_ia: aiUsed === true,
       });
       toast.success("Document généré et archivé.");
       nav(`/documents`);
@@ -58,6 +60,8 @@ export default function DocumentGenerate() {
     <div>
       <button className="btn-ghost btn-sm mb-3" onClick={() => nav(-1)}><ArrowLeft className="h-4 w-4" /> Retour</button>
       <PageHeader title="Générer un document" subtitle={`${student.full_name} (${student.matricule})`} />
+
+      {demandeId && <div className="mb-4 rounded-xl border border-brand-100 bg-brand-50 px-4 py-3 text-sm text-brand-900">Demande approuvée · Relisez le document avant de l’enregistrer et de le délivrer.</div>}
 
       <div className="mb-4 flex flex-wrap gap-2">
         {(enums.document_types || []).map((t) => (

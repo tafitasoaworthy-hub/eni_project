@@ -48,7 +48,7 @@ export default function Enrollments() {
       rowActions={(row, refresh) => (
         <>
           {row.statut !== "VALIDEE" && (
-            <button className="btn-ghost btn-sm text-emerald-600" title="Valider" onClick={() => setStatus(row, refresh, "VALIDEE")}><Check className="h-4 w-4" /></button>
+            <button className="btn-ghost btn-sm text-brand-600" title="Valider" onClick={() => setStatus(row, refresh, "VALIDEE")}><Check className="h-4 w-4" /></button>
           )}
           {row.statut !== "REFUSEE" && (
             <button className="btn-ghost btn-sm text-red-500" title="Refuser" onClick={() => setStatus(row, refresh, "REFUSEE")}><X className="h-4 w-4" /></button>

@@ -1,4 +1,5 @@
 from django.db import models
+from django.conf import settings
 from django.urls import reverse
 
 
@@ -71,3 +72,44 @@ class Seance(models.Model):
 
     def __str__(self):
         return f"{self.get_jour_display()} {self.heure_debut:%H:%M} — {self.matiere}"
+
+
+class ScheduleChangeRequest(models.Model):
+    """Teacher request to change a scheduled lesson, reviewed by an admin."""
+
+    class Statut(models.TextChoices):
+        EN_ATTENTE = "EN_ATTENTE", "En attente"
+        APPROUVEE = "APPROUVEE", "Approuvée"
+        REFUSEE = "REFUSEE", "Refusée"
+
+    enseignant = models.ForeignKey(
+        "core.Teacher", on_delete=models.CASCADE, related_name="demandes_changement_edt",
+    )
+    seance = models.ForeignKey(
+        Seance, on_delete=models.CASCADE, related_name="demandes_changement",
+    )
+    raison = models.TextField("Raison de la demande")
+    nouveau_jour = models.PositiveSmallIntegerField(
+        "Nouveau jour", choices=Seance.JOURS, null=True, blank=True,
+    )
+    nouvelle_heure_debut = models.TimeField(null=True, blank=True)
+    nouvelle_heure_fin = models.TimeField(null=True, blank=True)
+    nouvelle_salle = models.CharField(max_length=50, blank=True)
+    statut = models.CharField(
+        max_length=20, choices=Statut.choices, default=Statut.EN_ATTENTE,
+    )
+    commentaire = models.TextField(blank=True)
+    traite_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="demandes_edt_traitees",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Demande de changement d'emploi du temps"
+        verbose_name_plural = "Demandes de changement d'emploi du temps"
+
+    def __str__(self):
+        return f"{self.enseignant.full_name} — {self.seance}"

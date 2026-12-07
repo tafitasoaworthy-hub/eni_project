@@ -36,7 +36,7 @@ export default function Users() {
           { key: "full_name", label: "Utilisateur", render: (r) => <div><div className="font-medium">{r.full_name}</div><div className="text-xs text-slate-400">{r.username}</div></div> },
           { key: "role_display", label: "Rôle", render: (r) => <span className="chip">{r.role_display}</span> },
           { key: "email", label: "Email", render: (r) => r.email || "—" },
-          { key: "is_active", label: "Statut", render: (r) => r.is_active ? <span className="badge bg-emerald-100 text-emerald-700">Actif</span> : <span className="badge bg-slate-200 text-slate-600">Désactivé</span> },
+          { key: "is_active", label: "Statut", render: (r) => r.is_active ? <span className="badge bg-brand-100 text-brand-800">Actif</span> : <span className="badge bg-slate-200 text-slate-600">Désactivé</span> },
         ]}
         rowActions={(row, refresh) => (
           <>
