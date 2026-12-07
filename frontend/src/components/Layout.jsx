@@ -168,7 +168,7 @@ export default function Layout() {
 
       {/* Main */}
       <div className="flex flex-1 flex-col overflow-hidden">
-        <header className="flex items-center justify-between border-b border-[#e3ebe4] bg-white/95 px-4 py-3 shadow-sm backdrop-blur">
+        <header className="relative z-50 flex items-center justify-between border-b border-[#e3ebe4] bg-white/95 px-4 py-3 shadow-sm backdrop-blur">
           <button className="btn-ghost btn-sm md:hidden" onClick={() => setOpen(true)}>
             <Menu className="h-5 w-5" />
           </button>
