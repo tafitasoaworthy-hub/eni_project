@@ -13,13 +13,13 @@ import {
   CalendarDays, Bot, Search,
 } from "lucide-react";
 
-const COLORS = ["#4d795f", "#83aa90", "#c99b52", "#718b7b", "#a9bfad", "#d08b68", "#607d70", "#c5d4c6"];
+const COLORS = ["#a91f27", "#168bbd", "#168b69", "#e5a000", "#793bc2", "#435064", "#d26767", "#58a6c9"];
 
 function StatCard({ icon: Icon, value, label, gradient }) {
   return (
-    <div className={`relative overflow-hidden rounded-xl p-5 text-white shadow-card ${gradient}`}>
-      <Icon className="absolute right-3 top-3 h-9 w-9 opacity-25" />
-      <div className="text-3xl font-bold">{value}</div>
+    <div className={`relative overflow-hidden rounded-lg p-3.5 text-white shadow-card transition hover:-translate-y-0.5 hover:shadow-soft sm:p-4 ${gradient}`}>
+      <Icon className="absolute right-2.5 top-2.5 h-7 w-7 opacity-25 sm:h-8 sm:w-8" />
+      <div className="text-2xl font-bold sm:text-3xl">{value}</div>
       <div className="text-sm opacity-90">{label}</div>
     </div>
   );
@@ -85,23 +85,23 @@ export default function Dashboard() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <StatCard icon={GraduationCap} value={c.etudiants} label="Étudiants" gradient="bg-gradient-to-br from-brand-800 to-brand-500" />
-        <StatCard icon={Users} value={c.enseignants} label="Enseignants" gradient="bg-gradient-to-br from-[#557d70] to-[#81a897]" />
-        <StatCard icon={Network} value={c.departements} label="Départements" gradient="bg-gradient-to-br from-[#355b4b] to-[#6c947b]" />
-        <StatCard icon={FolderTree} value={c.filieres} label="Filières" gradient="bg-gradient-to-br from-[#ad8041] to-[#d0ad70]" />
-        <StatCard icon={FileSignature} value={c.inscriptions} label="Inscriptions" gradient="bg-gradient-to-br from-[#687b70] to-[#9eafa0]" />
-        <StatCard icon={BookOpen} value={c.matieres} label="Matières" gradient="bg-gradient-to-br from-[#394b43] to-[#71877a]" />
+      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-6">
+        <StatCard icon={GraduationCap} value={c.etudiants} label="Étudiants" gradient="bg-gradient-to-br from-dashboard-red to-[#c33b43]" />
+        <StatCard icon={Users} value={c.enseignants} label="Enseignants" gradient="bg-gradient-to-br from-[#087da9] to-dashboard-blue" />
+        <StatCard icon={Network} value={c.departements} label="Départements" gradient="bg-gradient-to-br from-[#087351] to-dashboard-green" />
+        <StatCard icon={FolderTree} value={c.filieres} label="Filières" gradient="bg-gradient-to-br from-[#d48e00] to-[#f2b51b]" />
+        <StatCard icon={FileSignature} value={c.inscriptions} label="Inscriptions" gradient="bg-gradient-to-br from-[#682da9] to-dashboard-violet" />
+        <StatCard icon={BookOpen} value={c.matieres} label="Matières" gradient="bg-gradient-to-br from-[#344154] to-dashboard-slate" />
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <MiniStat label="Inscriptions validées" value={c.inscriptions_validees} color="text-brand-600" />
-        <MiniStat label="Inscriptions en attente" value={c.inscriptions_attente} color="text-amber-600" />
-        <MiniStat label="Demandes de documents" value={c.demandes} color="text-sky-600" />
-        <MiniStat label="Documents générés" value={c.documents} color="text-brand-600" />
+      <div className="mt-2.5 grid grid-cols-2 gap-2.5 md:grid-cols-4">
+        <MiniStat label="Inscriptions validées" value={c.inscriptions_validees} color="text-dashboard-green" />
+        <MiniStat label="Inscriptions en attente" value={c.inscriptions_attente} color="text-dashboard-amber" />
+        <MiniStat label="Demandes de documents" value={c.demandes} color="text-dashboard-blue" />
+        <MiniStat label="Documents générés" value={c.documents} color="text-dashboard-red" />
       </div>
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-12">
+      <div className="mt-4 grid gap-3 lg:grid-cols-12">
         <ChartCard title="Étudiants par filière" className="lg:col-span-7">
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={filiereData} margin={{ left: -10 }}>
@@ -109,7 +109,7 @@ export default function Dashboard() {
               <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} angle={-20} textAnchor="end" height={60} />
               <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
               <Tooltip />
-              <Bar dataKey="nb" name="Étudiants" fill="#4d795f" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="nb" name="Étudiants" fill="#a91f27" radius={[3, 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -132,7 +132,7 @@ export default function Dashboard() {
               <XAxis dataKey="name" tick={{ fontSize: 11 }} />
               <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
               <Tooltip />
-              <Line type="monotone" dataKey="nb" name="Inscriptions" stroke="#659276" strokeWidth={3} dot={{ r: 4, fill: "#4d795f" }} />
+              <Line type="monotone" dataKey="nb" name="Inscriptions" stroke="#168bbd" strokeWidth={2.5} dot={{ r: 4, fill: "#168bbd" }} />
             </LineChart>
           </ResponsiveContainer>
         </ChartCard>
@@ -141,7 +141,7 @@ export default function Dashboard() {
           <ResponsiveContainer width="100%" height={240}>
             <PieChart>
               <Pie data={docData} dataKey="value" nameKey="name" outerRadius={90}>
-                {docData.map((_, i) => <Cell key={i} fill={["#c99b52", "#4d795f", "#bd6558"][i % 3]} />)}
+                {docData.map((_, i) => <Cell key={i} fill={["#e5a000", "#168b69", "#a91f27"][i % 3]} />)}
               </Pie>
               <Legend /><Tooltip />
             </PieChart>
@@ -149,7 +149,7 @@ export default function Dashboard() {
         </ChartCard>
       </div>
 
-      <Link to="/analyse" className="mt-5 flex items-center justify-between rounded-2xl border border-brand-100 bg-white p-4 shadow-card transition hover:border-brand-300 hover:shadow-soft">
+      <Link to="/analyse" className="mt-4 flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-card transition hover:border-brand-300 hover:shadow-soft">
         <span className="flex items-center gap-2 font-medium text-slate-700"><Bot className="h-5 w-5 text-brand-600" /> Obtenir une synthèse IA des statistiques</span>
         <span className="text-brand-600">→</span>
       </Link>
@@ -159,7 +159,7 @@ export default function Dashboard() {
 
 function MiniStat({ label, value, color }) {
   return (
-    <div className="card p-4">
+    <div className="card rounded-lg p-3.5">
       <div className="text-xs text-slate-500">{label}</div>
       <div className={`text-2xl font-bold ${color}`}>{value}</div>
     </div>
@@ -168,7 +168,7 @@ function MiniStat({ label, value, color }) {
 
 function ChartCard({ title, className, children }) {
   return (
-    <div className={`card p-4 ${className}`}>
+    <div className={`card rounded-lg p-3.5 ${className}`}>
       <h3 className="mb-3 text-sm font-semibold text-slate-700">{title}</h3>
       {children}
     </div>

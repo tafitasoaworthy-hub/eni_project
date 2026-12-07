@@ -17,7 +17,7 @@ function Item({ to, icon: Icon, label, end }) {
       end={end}
       className={({ isActive }) =>
         `flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition ${
-          isActive ? "border-l-2 border-brand-300 bg-brand-700/35 text-white" : "text-[#c4d2c8] hover:bg-white/10 hover:text-white"
+          isActive ? "border-l-2 border-brand-400 bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"
         }`
       }
     >
@@ -27,7 +27,7 @@ function Item({ to, icon: Icon, label, end }) {
 }
 
 function Section({ title }) {
-  return <div className="px-3 pt-5 pb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-brand-200/70">{title}</div>;
+  return <div className="px-3 pt-5 pb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">{title}</div>;
 }
 
 function NotificationBell() {
@@ -67,10 +67,10 @@ function NotificationBell() {
       </button>
       {open && <>
         <button aria-label="Fermer les notifications" className="fixed inset-0 z-40 cursor-default" onClick={() => setOpen(false)} />
-        <div className="absolute right-0 z-50 mt-3 w-[min(23rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-brand-100 bg-white shadow-soft">
+        <div className="absolute right-0 z-50 mt-3 w-[min(23rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-soft">
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
             <div><h2 className="text-sm font-bold text-slate-800">Demandes à traiter</h2><p className="text-xs text-slate-500">{count} en attente</p></div>
-            <Bell className="h-4 w-4 text-brand-600" />
+            <Bell className="h-4 w-4 text-slate-500" />
           </div>
           <div className="max-h-[min(65vh,28rem)] overflow-y-auto">
             {items.length === 0 ? <p className="px-4 py-8 text-center text-sm text-slate-500">Aucune demande en attente.</p> : items.map((item) => {
@@ -106,7 +106,7 @@ export default function Layout() {
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex items-center gap-3 border-b border-white/10 bg-gradient-to-r from-brand-900/60 to-transparent px-4 py-5">
+        <div className="flex items-center gap-3 border-b border-white/10 bg-white/5 px-4 py-5">
           <img src="/logo.jpg" alt="logo" className="h-10 w-10 rounded-lg bg-white object-cover" />
           <div className="leading-tight">
             <div className="font-bold text-white">Université ENI</div>
@@ -168,7 +168,7 @@ export default function Layout() {
 
       {/* Main */}
       <div className="flex flex-1 flex-col overflow-hidden">
-        <header className="relative z-50 flex items-center justify-between border-b border-[#e3ebe4] bg-white/95 px-4 py-3 shadow-sm backdrop-blur">
+        <header className="relative z-50 flex items-center justify-between border-b border-[#e5e9ef] bg-white/95 px-4 py-3 shadow-sm backdrop-blur">
           <button className="btn-ghost btn-sm md:hidden" onClick={() => setOpen(true)}>
             <Menu className="h-5 w-5" />
           </button>
@@ -206,7 +206,7 @@ export default function Layout() {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto bg-[#f3f6f2] p-4 md:p-7">
+        <main className="flex-1 overflow-y-auto bg-[#f3f5f8] p-4 md:p-6">
           <Outlet />
         </main>
       </div>

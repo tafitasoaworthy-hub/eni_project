@@ -31,7 +31,7 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f3f6f2] lg:grid lg:grid-cols-[1.05fr_.95fr]">
+    <div className="min-h-screen bg-[#f3f5f8] lg:grid lg:grid-cols-[1.05fr_.95fr]">
       <section className="relative hidden overflow-hidden bg-ink px-12 py-10 text-white lg:flex lg:flex-col lg:justify-between xl:px-20">
         <div className="pointer-events-none absolute -right-32 -top-28 h-[30rem] w-[30rem] rounded-full border-[70px] border-brand-500/15" />
         <div className="pointer-events-none absolute bottom-10 right-12 h-56 w-56 rounded-full bg-brand-500/20 blur-3xl" />
@@ -56,7 +56,7 @@ export default function Login() {
       </section>
 
       <section className="flex min-h-screen items-center justify-center p-5 sm:p-8">
-        <div className="w-full max-w-md rounded-3xl border border-[#e3ebe4] bg-white p-7 shadow-[0_24px_70px_rgba(32,60,48,.12)] sm:p-10">
+        <div className="w-full max-w-md rounded-3xl border border-[#e5e9ef] bg-white p-7 shadow-[0_24px_70px_rgba(25,39,58,.12)] sm:p-10">
           <div className="mb-8 text-center lg:text-left">
             <img src="/logo.jpg" alt="Logo de l’Université ENI" className="mx-auto mb-4 h-14 w-14 rounded-2xl object-cover lg:hidden" />
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand-600">Espace de connexion</p>
